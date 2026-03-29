@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torrent Streamer — Painel de Teste</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent2: #1f6feb;
+      --green: #238636;
+      --green-light: #3fb950;
+      --red: #da3633;
+      --yellow: #d29922;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --card-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    header .logo {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent2), #8957e5);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 20px rgba(88, 166, 255, 0.3);
+    }
+
+    header h1 { font-size: 24px; font-weight: 700; color: #f0f6fc; }
+    header p { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+    .status-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      margin-left: auto;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: all 0.3s;
+    }
+    .dot.online { background: var(--green-light); box-shadow: 0 0 8px var(--green-light); }
+    .dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #f0f6fc;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge.post { background: rgba(31, 111, 235, 0.2); color: var(--accent); border: 1px solid rgba(31, 111, 235, 0.4); }
+    .badge.get  { background: rgba(35, 134, 54, 0.2); color: var(--green-light); border: 1px solid rgba(35, 134, 54, 0.4); }
+    .badge.del  { background: rgba(218, 54, 51, 0.2); color: #ff7b72; border: 1px solid rgba(218, 54, 51, 0.4); }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: #f0f6fc;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    textarea { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      background: #30363d;
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .row { display: flex; gap: 12px; }
+    .row > * { flex: 1; }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg3);
+      color: #f0f6fc;
+    }
+
+    .btn-primary {
+      background: var(--accent2);
+      border-color: rgba(240, 246, 252, 0.1);
+    }
+    .btn-primary:hover { background: #388bfd; transform: translateY(-1px); }
+
+    .btn-success {
+      background: var(--green);
+      border-color: rgba(240, 246, 252, 0.1);
+    }
+    .btn-success:hover { background: #2ea043; transform: translateY(-1px); }
+
+    .btn-danger {
+      color: #ff7b72;
+    }
+    .btn-danger:hover { background: var(--red); color: white; border-color: transparent; }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .response-box {
+      margin-top: 16px;
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      min-height: 80px;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #8b949e;
+      line-height: 1.6;
+    }
+
+    .response-box.success { color: var(--green-light); }
+    .response-box.error { color: #f85149; }
+    .response-box.info { color: var(--accent); }
+
+    /* Search Results */
+    #searchResults {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .search-item {
+      background: var(--bg3);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      transition: border-color 0.2s;
+    }
+    .search-item:hover { border-color: var(--muted); }
+    .search-item .title { font-weight: 600; margin-bottom: 8px; color: #f0f6fc; }
+    .search-item .meta { display: flex; gap: 15px; font-size: 11px; color: var(--muted); align-items: center; }
+    .search-item .seeds { color: var(--green-light); font-weight: 700; }
+    .search-item .peers { color: var(--accent); }
+    .search-item button { margin-top: 10px; width: 100%; padding: 6px; font-size: 12px; }
+
+    /* Video Player */
+    .player-card { grid-column: 1 / -1; }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      margin-top: 16px;
+      display: none;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    video.visible { display: block; }
+
+    .session-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+        display: none;
+    }
+
+    .info-tile {
+        background: var(--bg3);
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+    }
+    .info-tile span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+    .info-tile strong { font-size: 13px; color: #f0f6fc; word-break: break-all; }
+
+    .progress-track {
+        height: 6px;
+        background: #30363d;
+        border-radius: 3px;
+        margin-top: 16px;
+        overflow: hidden;
+    }
+    .progress-thumb {
+        height: 100%;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 0 10px var(--accent);
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border); }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🚀</div>
+  <div>
+    <h1>Torrent Streamer API</h1>
+    <p>Painel de Controle — Fase 2 (Busca & Streaming)</p>
+  </div>
+  <div class="status-bar">
+    <div class="dot" id="serverDot"></div>
+    <span id="serverStatus">Verificando...</span>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- ===== BUSCA DE TORRENTS ===== -->
+  <div class="card">
+    <h2><span class="badge get">GET</span> /search — Buscar Torrents</h2>
+    
+    <div class="field">
+      <label>Título ou IMDb ID</label>
+      <input type="text" id="searchInput" placeholder="Ex: Interstellar ou tt0816692" onkeyup="if(event.key==='Enter') search()">
+    </div>
+    
+    <div class="row field">
+      <div>
+        <label>Tipo</label>
+        <select id="searchType">
+          <option value="movie">Filme</option>
+          <option value="series">Série</option>
+        </select>
+      </div>
+      <div>
+        <label>Limites</label>
+        <input type="number" id="searchLimit" value="10" min="1" max="50">
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="search()" id="btnSearch">
+        🔍 Pesquisar
+    </button>
+
+    <div id="searchResults">
+        <!-- Resultados via JS -->
+    </div>
+  </div>
+
+  <!-- ===== CRIAR SESSÃO ===== -->
+  <div class="card">
+    <h2><span class="badge post">POST</span> /sessions — Criar Sessão</h2>
+
+    <div class="field">
+      <label>Magnet Link</label>
+      <textarea id="magnetInput" rows="5" placeholder="magnet:?xt=urn:btih:..."></textarea>
+    </div>
+    
+    <div class="row field">
+        <div>
+            <label>Substituir ID existente?</label>
+            <p style="font-size:11px; color:var(--muted)">A API faz deduplicação automática.</p>
+        </div>
+        <button class="btn-secondary" style="height:fit-content" onclick="useSampleMagnet()">
+            📋 Exemplo
+        </button>
+    </div>
+
+    <button class="btn-success" onclick="createSession()" id="btnCreate">
+      ▶ Iniciar Stream
+    </button>
+    <div class="response-box" id="createResponse">Insira um magnet para começar...</div>
+  </div>
+
+  <!-- ===== MONITORAMENTO ===== -->
+  <div class="card">
+    <h2><span class="badge get">GET</span> /sessions/:id — Status Atual</h2>
+
+    <div class="field">
+      <label>Session ID Ativa</label>
+      <input type="text" id="statusSessionId" placeholder="uuid-da-sessao" readonly style="opacity: 0.7">
+    </div>
+
+    <div class="row">
+        <button class="btn-primary" onclick="getStatus()" id="btnStatus" disabled>
+            🔄 Atualizar
+        </button>
+        <button class="btn-secondary" onclick="togglePolling()" id="btnPoll" disabled>
+            ⏱ Auto (5s)
+        </button>
+    </div>
+
+    <div class="progress-track" id="progressTrack" style="display:none">
+        <div class="progress-thumb" id="progressThumb"></div>
+    </div>
+
+    <div class="response-box" id="statusResponse">Nenhuma sessão ativa.</div>
+  </div>
+
+  <!-- ===== PLAYER ===== -->
+  <div class="card player-card">
+    <h2>🎬 Cinema Experience — /stream/:id</h2>
+    
+    <div class="session-info" id="sessionInfo">
+        <div class="info-tile"><span>Nome do Arquivo</span><strong id="fileName">—</strong></div>
+        <div class="info-tile"><span>Tamanho</span><strong id="fileSize">—</strong></div>
+        <div class="info-tile"><span>Seeds</span><strong id="sessionSeeds">—</strong></div>
+        <div class="info-tile"><span>Status</span><strong id="sessionStatusLabel">—</strong></div>
+    </div>
+
+    <video id="videoPlayer" controls crossorigin="anonymous"></video>
+    
+    <div class="row" style="margin-top:20px; gap:10px;">
+        <button class="btn-primary" onclick="loadPlayer()" id="btnLoadPlayer" disabled>📺 Abrir no Player</button>
+        <button class="btn-secondary" onclick="testRange()" id="btnTestRange" disabled>📦 Debug Range</button>
+        <button class="btn-danger" style="margin-left:auto" onclick="deleteSession()" id="btnDelete" disabled>🗑 Encerrar</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:3000'
+  let pollTimer = null
+  let polling = false
+  let currentSessionId = null
+
+  // --- Core Methods ---
+  
+  async function checkServer() {
+    try {
+      const r = await fetch(`${API}/health`)
+      const data = await r.json()
+      document.getElementById('serverDot').classList.add('online')
+      document.getElementById('serverStatus').textContent = `Servidor Online`
+    } catch {
+      document.getElementById('serverDot').classList.remove('online')
+      document.getElementById('serverStatus').textContent = 'Servidor Offline'
+    }
+  }
+  checkServer(); setInterval(checkServer, 10000)
+
+  async function search() {
+      const q = document.getElementById('searchInput').value.trim()
+      if(!q) return
+      
+      const btn = document.getElementById('btnSearch')
+      const container = document.getElementById('searchResults')
+      
+      btn.disabled = true
+      btn.innerHTML = '<span class="spinner"></span> Buscando...'
+      container.innerHTML = '<div style="color:var(--muted); font-size:12px; padding:20px; text-align:center">Consultando provedores P2P...</div>'
+
+      try {
+          const type = document.getElementById('searchType').value
+          const limit = document.getElementById('searchLimit').value
+          const url = new URL(`${API}/search`)
+          url.searchParams.set('q', q)
+          url.searchParams.set('type', type)
+          url.searchParams.set('limit', limit)
+          
+          const r = await fetch(url)
+          const data = await r.json()
+          
+          container.innerHTML = ''
+          if(data.results.length === 0) {
+              container.innerHTML = '<div style="color:var(--red); font-size:12px; padding:20px; text-align:center">Nenhum torrent encontrado.</div>'
+          }
+
+          data.results.forEach(item => {
+              const div = document.createElement('div')
+              div.className = 'search-item'
+              div.innerHTML = `
+                <div class="title">${item.title}</div>
+                <div class="meta">
+                    <span>Provedor: <strong>${item.provider}</strong></span>
+                    <span>Tamanho: <strong>${item.size}</strong></span>
+                    <span class="seeds">${item.seeds} Seeds</span>
+                    <span class="peers">${item.peers} Peers</span>
+                </div>
+                <button class="btn-success" onclick="quickStream(\`${item.magnet.replace(/`/g, '\\`')}\`)">⚡ Stream Instantâneo</button>
+              `
+              container.appendChild(div)
+          })
+      } catch (e) {
+          container.innerHTML = `<div style="color:var(--red); font-size:12px; padding:20px; text-align:center">Erro na busca: ${e.message}</div>`
+      } finally {
+          btn.disabled = false
+          btn.innerHTML = '🔍 Pesquisar'
+      }
+  }
+
+  function quickStream(magnet) {
+      document.getElementById('magnetInput').value = magnet
+      createSession()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  async function createSession() {
+    const magnet = document.getElementById('magnetInput').value.trim()
+    if (!magnet) return;
+
+    const btn = document.getElementById('btnCreate')
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Carregando Metadados...'
+    setBox('createResponse', 'Iniciando WebTorrent engine...')
+
+    try {
+      const r = await fetch(`${API}/sessions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ magnet }),
+      })
+
+      const data = await r.json()
+      if (r.ok) {
+        fillSessionData(data)
+        setBox('createResponse', `Sessão Pronta!\nID: ${data.sessionId}\nArquivo: ${data.selectedFile.name}`, 'success')
+      } else {
+        setBox('createResponse', `Erro: ${data.error}`, 'error')
+      }
+    } catch (e) {
+      setBox('createResponse', 'Falha na conexão', 'error')
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '▶ Iniciar Stream'
+    }
+  }
+
+  function fillSessionData(data) {
+    currentSessionId = data.sessionId
+    document.getElementById('statusSessionId').value = data.sessionId
+    
+    // Enable buttons
+    document.getElementById('btnStatus').disabled = false
+    document.getElementById('btnPoll').disabled = false
+    document.getElementById('btnLoadPlayer').disabled = false
+    document.getElementById('btnTestRange').disabled = false
+    document.getElementById('btnDelete').disabled = false
+    
+    // UI Info
+    document.getElementById('sessionInfo').style.display = 'grid'
+    document.getElementById('progressTrack').style.display = 'block'
+    document.getElementById('fileName').textContent = data.selectedFile.name
+    document.getElementById('fileSize').textContent = fmt(data.selectedFile.size)
+    
+    getStatus()
+  }
+
+  async function getStatus() {
+    if(!currentSessionId) return
+    try {
+      const r = await fetch(`${API}/sessions/${currentSessionId}`)
+      const data = await r.json()
+      
+      const thumb = document.getElementById('progressThumb')
+      thumb.style.width = (data.progress * 100) + '%'
+      
+      document.getElementById('sessionSeeds').textContent = data.peers
+      document.getElementById('sessionStatusLabel').textContent = data.status.toUpperCase()
+      
+      const lines = [
+          `📡 Peers: ${data.peers}`,
+          `⬇ Down: ${fmt(data.downloadSpeed)}/s`,
+          `⬆ Up: ${fmt(data.uploadSpeed)}/s`,
+          `⏱ TTFB: ${data.timeToFirstByte}ms`,
+          `📦 Status: ${data.status}`
+      ].join('\n')
+      
+      setBox('statusResponse', lines, 'info')
+    } catch (e) {
+        console.error(e)
+    }
+  }
+
+  function togglePolling() {
+      if(polling) {
+          clearInterval(pollTimer); polling = false
+          document.getElementById('btnPoll').textContent = '⏱ Auto (5s)'
+      } else {
+          pollTimer = setInterval(getStatus, 5000)
+          polling = true
+          document.getElementById('btnPoll').textContent = '⏹ Parar'
+      }
+  }
+
+  function loadPlayer() {
+      const video = document.getElementById('videoPlayer')
+      video.src = `${API}/stream/${currentSessionId}`
+      video.classList.add('visible')
+      video.play()
+  }
+
+  async function deleteSession() {
+      if(!currentSessionId) return
+      if(!confirm('Encerrar stream e liberar memória?')) return
+      
+      const r = await fetch(`${API}/sessions/${currentSessionId}`, { method: 'DELETE' })
+      if(r.ok) {
+          location.reload()
+      }
+  }
+
+  // --- Utils ---
+  function fmt(b) {
+    if (b < 1024) return b + ' B'
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB'
+    if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB'
+    return (b / 1073741824).toFixed(2) + ' GB'
+  }
+  function setBox(id, txt, cls='') {
+    const b = document.getElementById(id)
+    b.textContent = txt
+    b.className = 'response-box ' + cls
+  }
+  function useSampleMagnet() {
+      document.getElementById('magnetInput').value = 'magnet:?xt=urn:btih:2694aaca597e87eb56e14ff838b0e837be6d73d9&dn=%5BJudas%5D%20Kizoku%20Tensei%20-%20S01E01.mkv&xl=199769682&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce'
+  }
+</script>
+</body>
+</html>
